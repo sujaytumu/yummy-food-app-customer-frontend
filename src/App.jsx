@@ -6,10 +6,12 @@ import './App.css'
 import ProductMenu from './suby/components/ProductMenu'
 import MyOrders from './suby/pages/MyOrders' // NEW
 import OrderStatus from './suby/pages/OrderStatus' // NEW
+import BackButtonHandler from './suby/BackButtonHandler' // NEW: Android back button
 
 const App = () => {
   return (
     <div>
+      <BackButtonHandler />
       <Routes>
           <Route path='/' element = { <LandingPage />} />
           <Route path='/products/:firmId/:firmName' element = {<ProductMenu />} />
