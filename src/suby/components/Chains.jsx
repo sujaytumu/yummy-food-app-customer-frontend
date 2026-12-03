@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { API_URL } from '../api';
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { Link } from 'react-router-dom';
-import { optimizeImage } from '../imageUrl'; // NEW
+import { optimizeImage, imgFallback } from '../imageUrl'; // NEW
 
 const Chains = () => {
     const [vendorData, setVendorData] = useState([]);
@@ -56,7 +56,7 @@ const Chains = () => {
                                 aria-label={item.firmName}
                             >
                                 <div className="firmImage">
-                                    <img src={optimizeImage(item.image, 700)} alt={item.firmName} loading="lazy" decoding="async" />
+                                    <img src={optimizeImage(item.image, 700)} alt={item.firmName} loading="lazy" decoding="async" onError={imgFallback(item.image)} />
                                 </div>
                             </Link>
                         ))}
