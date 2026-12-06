@@ -323,6 +323,20 @@ const ProductMenu = () => {
         modal: { ondismiss: () => setPaying(false) },
       };
 
+      // NEW: demo test payment - the server simulated the order, so there is no Razorpay screen. Ask the server for the
+      // "payment" (id + signature) and run the exact same success handler a real payment uses (verify, receipt, email).
+      if (order.mock) {
+        const mp = await fetch(`${API_URL}/payment/mock-pay`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ razorpay_order_id: order.orderId }),
+        });
+        const signed = await mp.json().catch(() => ({}));
+        if (!mp.ok) throw new Error(signed.error || "Demo payment failed");
+        await rzpOptions.handler(signed);
+        return;
+      }
+
       // Shared failure handler (website + app): shows Razorpay's own reason and reports it to the server log
       const onFailed = (e = {}) => {
         const detail = [e.reason, e.code, e.step].filter(Boolean).join(" / ");
@@ -579,7 +593,13 @@ const ProductMenu = () => {
             {promo && <div className="promoMsg promoOk">Code {promo.code} applied. You save ₹{promo.discount}.</div>}
             {promo && <div className="checkoutNote">Subtotal ₹{totalPrice}</div>}
             <div className="checkoutTotal">Total: ₹{payTotal}</div>
-            {payConfig.testMode && (
+            {payConfig.mock && (
+              <div className="testPayBox" role="note">
+                <strong>Demo payment: no real money, no card needed</strong>
+                <span>Tap Pay and the payment is simulated and marked as successful.</span>
+              </div>
+            )}
+            {payConfig.testMode && !payConfig.mock && (
               <div className="testPayBox" role="note">
                 <strong>Test mode: no real money is charged</strong>
                 <span>Card: 4111 1111 1111 1111, any future date, any CVV, OTP 1234</span>
