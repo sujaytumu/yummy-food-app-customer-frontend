@@ -120,8 +120,8 @@ const FirmCollections = () => {
                   </div>
                   <div className="firmDetails">
                     <strong>{item.firmName}</strong>
-                    <div className="firmArea">{(item.region || []).join(", ")}</div>
-                    <div className="firmArea">{item.area}</div>
+                    <div className="firmArea cuisineLine">{(item.region || []).map((r) => r.replace(/(^|-)([a-z])/g, (m, d, c) => d + c.toUpperCase())).join(", ")}</div>
+                    {item.area && <div className="firmArea areaLine">{item.area}</div>}
                   </div>
                 </div>
               </div>

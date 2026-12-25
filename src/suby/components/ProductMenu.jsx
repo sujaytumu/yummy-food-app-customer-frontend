@@ -105,6 +105,7 @@ const ProductMenu = () => {
   const [saveAddr, setSaveAddr] = useState(true);
   const [paying, setPaying] = useState(false);
   const [isOpen, setIsOpen] = useState(true); // false when the vendor has closed the restaurant
+  const [prepMin, setPrepMin] = useState(null); // usual kitchen time, shown as a small chip under the name
   const [note, setNote] = useState("");        // special instructions for the kitchen
   const [payConfig, setPayConfig] = useState({ testMode: false, blocked: false });
   const [promoInput, setPromoInput] = useState("");
@@ -185,7 +186,7 @@ const ProductMenu = () => {
   const totalQty = cartItems.reduce((n, p) => n + cart[p._id], 0);
   const totalPrice = cartItems.reduce((n, p) => n + parsePrice(p.price) * cart[p._id], 0);
   useEffect(() => {
-    fetch(`${API_URL}/firm/${firmId}/open`).then((r) => (r.ok ? r.json() : null)).then((d) => d && setIsOpen(d.isOpen)).catch(() => {});
+    fetch(`${API_URL}/firm/${firmId}/open`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) { setIsOpen(d.isOpen); if (d.prepMinutes) setPrepMin(d.prepMinutes); } }).catch(() => {});
   }, [firmId]);
 
   // Ask the server whether payments are in test mode (so we can show the test card / UPI details)
@@ -376,6 +377,10 @@ const ProductMenu = () => {
             <span className="ratingTag"> ★ {ratings.firm.avg} ({ratings.firm.count})</span>
           )}
         </h3>
+        <div className="menuMeta">
+          <span className={`openChip ${isOpen ? "on" : "off"}`}>{isOpen ? "Open now" : "Closed"}</span>
+          {prepMin && isOpen && <span className="metaChip">Ready in about {prepMin} min</span>}
+        </div>
         {!isOpen && (
           <div className="closedBanner" role="status">
             <strong>Closed right now</strong> This restaurant is not taking orders at the moment. You can still look at the menu.
@@ -414,14 +419,18 @@ const ProductMenu = () => {
             <div>
               <div>
                 <strong>{item.productName}</strong>
-                {popularIds.includes(item._id) ? (
-                  <span className="dishTag popularTag">Popular</span>
-                ) : item.bestSeller === true ? (
-                  <span className="dishTag bestTag">Best seller</span>
-                ) : null}
               </div>
-              {ratings.ratings[item._id] && (
-                <div className="ratingTag">★ {ratings.ratings[item._id].avg} ({ratings.ratings[item._id].count})</div>
+              {(popularIds.includes(item._id) || item.bestSeller === true || ratings.ratings[item._id]) && (
+                <div className="dishTags">
+                  {popularIds.includes(item._id) ? (
+                    <span className="dishTag popularTag">Popular</span>
+                  ) : item.bestSeller === true ? (
+                    <span className="dishTag bestTag">Best seller</span>
+                  ) : null}
+                  {ratings.ratings[item._id] && (
+                    <span className="ratingTag">★ {ratings.ratings[item._id].avg} ({ratings.ratings[item._id].count})</span>
+                  )}
+                </div>
               )}
               <div className="pPrice">₹{item.price}</div>
               <div className="pDesc">{item.description}</div>
