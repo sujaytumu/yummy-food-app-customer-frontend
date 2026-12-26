@@ -558,11 +558,13 @@ const ProductMenu = () => {
                 ))}
               </div>
             )}
-            <input placeholder="Name" value={customer.name}
-              onChange={(e) => setCustomer({ ...customer, name: e.target.value })} />
-            <input placeholder="Phone" value={customer.phone}
-              onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
-            <input type="email" placeholder="Email (receipt PDF will be sent here)" value={customer.email}
+            <div className="fieldRow">
+              <input placeholder="Name" autoComplete="name" value={customer.name}
+                onChange={(e) => setCustomer({ ...customer, name: e.target.value })} />
+              <input placeholder="Phone" type="tel" inputMode="tel" autoComplete="tel" value={customer.phone}
+                onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
+            </div>
+            <input type="email" placeholder="Email (we send your receipt here)" autoComplete="email" value={customer.email}
               onChange={(e) => setCustomer({ ...customer, email: e.target.value })} />
             <textarea placeholder="Address" value={customer.address}
               onChange={(e) => setCustomer({ ...customer, address: e.target.value })} />
@@ -600,28 +602,34 @@ const ProductMenu = () => {
             </div>
             {promoMsg && <div className="promoMsg promoErr" role="alert">{promoMsg}</div>}
             {promo && <div className="promoMsg promoOk">Code {promo.code} applied. You save ₹{promo.discount}.</div>}
-            {promo && <div className="checkoutNote">Subtotal ₹{totalPrice}</div>}
-            <div className="checkoutTotal">Total: ₹{payTotal}</div>
-            {payConfig.mock && (
-              <div className="testPayBox" role="note">
-                <strong>Demo payment: no real money, no card needed</strong>
-                <span>Tap Pay and the payment is simulated and marked as successful.</span>
-              </div>
-            )}
-            {payConfig.testMode && !payConfig.mock && (
-              <div className="testPayBox" role="note">
-                <strong>Test mode: no real money is charged</strong>
-                <span>Card: 4111 1111 1111 1111, any future date, any CVV, OTP 1234</span>
-                <span>UPI: success@razorpay (use failure@razorpay to test a failed payment)</span>
-                <span>Netbanking: pick any bank, then tap Success</span>
-              </div>
-            )}
+            <div className="orderSummary" aria-label="Order summary">
+              <div><span>Subtotal</span><span>₹{totalPrice}</span></div>
+              {promo && <div className="saving"><span>Discount ({promo.code})</span><span>− ₹{promo.discount}</span></div>}
+              <div className="grand"><span>Total to pay</span><span>₹{payTotal}</span></div>
+            </div>
             {payConfig.blocked && <div className="promoMsg promoErr" role="alert">Payments are switched off until the server uses Razorpay test keys.</div>}
-            <div className="checkoutNote">Pay with UPI, Netbanking or Indian cards. International cards are not supported.</div>
+            {(payConfig.mock || payConfig.testMode) && (
+              <details className="testPay">
+                <summary>
+                  <span className="testPill">{payConfig.mock ? "Demo payment" : "Test mode"}</span>
+                  <span>No real money is charged</span>
+                </summary>
+                {payConfig.mock ? (
+                  <p>Tap Pay and the payment is simulated as successful. No card needed.</p>
+                ) : (
+                  <ul>
+                    <li>Card <b>4111 1111 1111 1111</b>, any future date, any CVV, OTP 1234</li>
+                    <li>UPI <b>success@razorpay</b> (or <b>failure@razorpay</b> to see a failed payment)</li>
+                    <li>Netbanking: pick any bank, then tap Success</li>
+                  </ul>
+                )}
+              </details>
+            )}
             <div className="checkoutBtns">
               <button type="button" onClick={() => setShowCheckout(false)} disabled={paying}>Back</button>
               <button type="submit" disabled={paying}>{paying ? "Please wait..." : `Pay ₹${payTotal}`}</button>
             </div>
+            {!payConfig.mock && <div className="payFoot">UPI · Netbanking · Indian cards · Secured by Razorpay</div>}
           </form>
         </div>
       )}

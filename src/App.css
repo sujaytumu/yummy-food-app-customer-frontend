@@ -523,3 +523,25 @@ button.receiptDownload { font: inherit; font-weight: 800; cursor: pointer; }
 .menuMeta { margin-top: 10px; }
 .cuisineLine { font-weight: 600; color: var(--ink-soft, var(--muted)); }
 .areaLine::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--saffron); vertical-align: middle; }
+
+/* Checkout polish: compact fields, a real order summary, tucked-away test details */
+.fieldRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fieldRow input { min-width: 0; }
+.orderSummary { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; padding: 14px 16px; border-radius: var(--r-ctl); background: var(--bg); border: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.orderSummary > div { display: flex; justify-content: space-between; gap: 12px; }
+.orderSummary .saving { color: var(--mint); font-weight: 700; }
+.orderSummary .grand { margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink); font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.testPay { border-radius: var(--r-ctl); background: var(--saffron-wash); color: var(--saffron-ink); font-size: 13.5px; }
+.testPay summary { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; list-style: none; font-weight: 600; }
+.testPay summary::-webkit-details-marker { display: none; }
+.testPay summary::after { content: "Details"; margin-left: auto; font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.testPay[open] summary::after { content: "Hide"; }
+.testPill { padding: 2px 9px; border-radius: var(--r-pill); background: var(--saffron); color: var(--on-saffron); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.testPay p, .testPay ul { margin: 0; padding: 0 14px 12px 14px; }
+.testPay ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.testPay b { color: var(--ink); font-weight: 700; word-break: break-word; }
+.checkoutBtns { flex-wrap: nowrap; position: sticky; bottom: calc(-1 * max(24px, env(safe-area-inset-bottom))); padding: 12px 0 2px; background: linear-gradient(to top, var(--surface) 70%, transparent); }
+.checkoutBtns button[type="submit"] { flex: 1; }
+.payFoot { text-align: center; color: var(--muted); font-size: 12.5px; }
+.testPill { white-space: nowrap; flex: none; }
+.testPay summary > span:nth-child(2) { min-width: 0; }
